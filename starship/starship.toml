@@ -1,0 +1,160 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Operator terminal — pentest-tuned Starship prompt
+#  Two-line powerline prompt with operator-relevant segments:
+#    🎯 engagement   🛡 VPN IP (tun0)   💀 TARGET   🐍 venv   git   dir   exit/time
+#  Requires a Nerd Font (JetBrainsMono Nerd Font recommended).
+# ─────────────────────────────────────────────────────────────────────────────
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 800   # custom modules (ip/awk) need headroom
+
+format = """
+[](fg:user_bg)\
+$username\
+$hostname\
+[](fg:user_bg bg:eng_bg)\
+$custom\
+[](fg:eng_bg bg:dir_bg)\
+$directory\
+[](fg:dir_bg bg:git_bg)\
+$git_branch\
+$git_status\
+[](fg:git_bg bg:env_bg)\
+$python\
+[](fg:env_bg)\
+$fill\
+$cmd_duration\
+$time\
+$line_break\
+$status\
+$character"""
+
+right_format = ""
+
+# ── Palette ──────────────────────────────────────────────────────────────────
+palette = "operator"
+
+[palettes.operator]
+eng_bg   = "#00b341"  # operator band (engagement/VPN/target) — matrix green
+dir_bg   = "#21262d"  # directory band — dark grey
+git_bg   = "#161b22"  # git band — darker grey
+env_bg   = "#30363d"  # venv band — mid grey
+fg_dark  = "#0a0e0a"  # near-black text (sits on the green band)
+fg_green = "#7ee787"  # soft green text (sits on the grey bands)
+muted    = "#5f6f5f"  # greenish-grey (timing / clock)
+user_bg  = "#10160f"  # user@host band — near-black
+
+# ── User @ workstation (always shown, leads the prompt) ──────────────────────
+[username]
+show_always = true
+style_user = "fg:#39ff14 bg:user_bg"
+style_root = "fg:#ff5f5f bg:user_bg"   # red when root
+format = "[ $user]($style)"
+
+[hostname]
+ssh_only = false                       # show even on local sessions
+style = "fg:#39ff14 bg:user_bg"
+format = "[@$hostname ]($style)"
+
+# ── Custom operator segments (rendered together on the green band) ────────────
+# Active engagement — shown when CWD is under engagements/<name>/
+[custom.engagement]
+description = "Current engagement name when under engagements/"
+command = "echo \"$PWD\" | sed -E 's#.*/engagements/([^/]+).*#\\1#'"
+when = '[[ "$PWD" == *"/engagements/"* ]]'
+shell = ["bash", "--noprofile", "--norc"]
+symbol = "🎯 "
+style = "fg:fg_dark bg:eng_bg"
+format = "[ $symbol$output ]($style)"
+
+# VPN tunnel IP — shown only when tun0 is up (lab/HTB/engagement VPN)
+[custom.vpn]
+description = "VPN IP on tun0"
+command = "ip -4 -o addr show tun0 2>/dev/null | awk '{print $4}' | cut -d/ -f1"
+when = "ip link show tun0 >/dev/null 2>&1"
+shell = ["bash", "--noprofile", "--norc"]
+symbol = "🛡 "
+style = "fg:fg_dark bg:eng_bg"
+format = "[ $symbol$output ]($style)"
+
+# Current TARGET — set with `target <ip>` (see .zshrc helper)
+[custom.target]
+description = "Active TARGET env var"
+command = "echo $TARGET"
+when = '[[ -n "$TARGET" ]]'
+shell = ["bash", "--noprofile", "--norc"]
+symbol = "💀 "
+style = "fg:fg_dark bg:eng_bg"
+format = "[ $symbol$output ]($style)"
+
+# ── Directory ────────────────────────────────────────────────────────────────
+[directory]
+style = "fg:fg_green bg:dir_bg"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+read_only_style = "fg:#9bff66 bg:dir_bg"
+
+[directory.substitutions]
+"engagements" = "🎯eng"
+
+# ── Git ──────────────────────────────────────────────────────────────────────
+[git_branch]
+symbol = " "
+style = "fg:fg_green bg:git_bg"
+format = "[ $symbol$branch ]($style)"
+
+[git_status]
+style = "fg:fg_green bg:git_bg"
+format = "[($all_status$ahead_behind )]($style)"
+conflicted = "⚔ "
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+untracked = "?${count}"
+stashed = "*${count}"
+modified = "!${count}"
+staged = "+${count}"
+renamed = "»${count}"
+deleted = "✘${count}"
+
+# ── Python venv ──────────────────────────────────────────────────────────────
+[python]
+symbol = "🐍 "
+style = "fg:fg_green bg:env_bg"
+format = "[ $symbol($virtualenv) ]($style)"
+detect_extensions = []          # only show inside an active venv, not every .py dir
+detect_files = []
+python_binary = "python3"
+
+# ── Right-side: timing + clock ───────────────────────────────────────────────
+[fill]
+symbol = " "
+
+[cmd_duration]
+min_time = 1000
+style = "fg:muted"
+format = "[ took $duration]($style)"
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+style = "fg:muted"
+format = "[ 󰥔 $time ]($style)"
+
+# ── Prompt line 2: exit status + caret ───────────────────────────────────────
+[status]
+disabled = false
+style = "fg:#d75f5f"   # muted red kept only as a semantic error alert
+# Text instead of emojis: shows e.g. "INT 130" (Ctrl-C), "ERROR 1", "NOTFOUND 127"
+recognize_signal_code = true
+map_symbol = false
+format = "[$common_meaning$signal_name $status]($style) "
+
+[character]
+success_symbol = "[❯](bold fg:#39ff14)"
+error_symbol = "[❯](bold fg:#d75f5f)"
+vimcmd_symbol = "[❮](bold fg:#9bff66)"

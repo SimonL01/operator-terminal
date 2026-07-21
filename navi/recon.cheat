@@ -1,0 +1,16 @@
+% recon, web
+
+# nmap — quick top-1000 with versions + default scripts
+nmap -sC -sV -T4 -Pn <rhost> -oN nmap_<rhost>.txt
+
+# nmap — full TCP port sweep then service scan
+nmap -p- --min-rate 5000 -T4 -Pn <rhost> -oN allports_<rhost>.txt
+
+# ffuf — directory brute force
+ffuf -u http://<rhost>/FUZZ -w <wordlist> -mc 200,204,301,302,307,401,403
+
+# gobuster — directory brute force
+gobuster dir -u http://<rhost> -w <wordlist> -t 50
+
+# Variable value sources -----------------------------------------------------
+$ wordlist: printf '%s\n' /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt /usr/share/wordlists/dirb/common.txt

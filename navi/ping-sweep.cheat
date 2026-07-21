@@ -1,0 +1,16 @@
+% ping-sweep, ping
+
+# Simple ICMP Ping in Bash
+for ip in $(seq 0 256); do ping -c 1 <subnet_24>.$ip | grep "bytes from" & done
+
+# Simple ICMP Ping loop in CMD
+for /L %i in (1 1 254) do ping <subnet_24>.%i -n 1 -w 100 | find "Reply"
+
+# Simple Ping Sweep in PowerShell
+1..254 | % {"<subnet_24>.$($_): $(Test-Connection -count 1 -comp <subnet_24>.$($_) -quiet)"}
+
+# Targeted ports ICMP Ping in Bash
+for p in 3389 5985 5986 445 80 443; do timeout 2 bash -c "echo >/dev/tcp/172.16.5.19/$p" && echo "open $p" || echo "closed $p"; done
+
+# Ping sweep in  meterpreter
+run post/multi/gather/ping_sweep

@@ -1,0 +1,57 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  fastfetch — the system-art block shown on shell launch.
+//  Themed green to match the terminal. Swap the logo below (see README).
+//  Regenerate a full default to crib from:  fastfetch --gen-config
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+  // ── LOGO — default: auto-detected distro logo (the classic fastfetch look) ─
+  //  Swap by replacing the "type" below:
+  //  • custom ASCII from a file:   "type":"file",  "source":"~/.config/fastfetch/logo.txt", "color":{"1":"green"}
+  //  • keep the file's own colors: "type":"file-raw", "source":"~/.config/fastfetch/logo.txt"
+  //  • a different distro logo:    "type":"builtin", "source":"arch"   (list: fastfetch --list-logos)
+  //  • a real image (WezTerm):     "type":"kitty",  "source":"~/pic.png"
+  "logo": {
+    "type": "builtin",
+    "padding": { "top": 1, "right": 4 }
+  },
+
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "green" }
+  },
+
+  "modules": [
+    { "type": "title", "color": { "user": "green", "host": "green" } },
+    { "type": "separator", "string": "─" },
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "loadavg",
+    "processes",
+    "packages",
+    "shell",
+    "display",
+    "de",
+    "wm",
+    "wmtheme",
+    "theme",
+    "icons",
+    "font",
+    "cursor",
+    "terminal",
+    "terminalfont",
+    "cpu",
+    "gpu",
+    "memory",
+    "swap",
+    "disk",
+    { "type": "localip", "compact": true, "showIpv4": true, "showIpv6": false },
+    "locale",
+    "datetime",
+    "break",
+    "colors"
+  ]
+}

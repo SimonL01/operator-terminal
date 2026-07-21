@@ -1,0 +1,43 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+#  ACTIVE host discovery — sends packets. Faster + complete, but you're on the
+#  wire and (on a monitored net) loggable. Two tagged sub-sections:
+#   `arp`   = L2, local segment only, can't cross a router, very low noise
+#   `sweep` = L3, ICMP/TCP, works across routed subnets, noisier
+#  NOTE: $ var: sources are PER-%-BLOCK in navi — each block repeats what it uses.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ── ARP — L2 sweep of the local segment (won't cross a router) ────────────────
+% host-discovery-active, active, arp, recon
+
+# arp-scan — sweep the local L2 segment via ARP requests
+sudo arp-scan --localnet --interface=<iface>
+
+# arp-scan — scan a specific CIDR on this link
+sudo arp-scan --interface=<iface> <cidr>
+
+# netdiscover — ACTIVE ARP sweep (default mode; -r for a range)
+sudo netdiscover -i <iface> -r <cidr>
+
+# nmap — ARP ping sweep, no port scan (best on local L2: fast + reliable)
+sudo nmap -sn -PR <cidr> -oN hosts_arp.txt
+
+$ iface: ip -o link show | awk -F': ' '{print $2}' | sed 's/@.*//' | grep -v '^lo$'
+$ cidr: ip -o -f inet addr show | awk '{print $4}' | grep -v '^127\.'
+
+# ── SWEEP — L3 reachability across routed subnets ─────────────────────────────
+% host-discovery-active, active, sweep, recon
+
+# nmap — ping sweep (ICMP echo/timestamp + TCP SYN/ACK to 443/80), no port scan
+sudo nmap -sn -PE -PP -PS443,80,22 -PA3389 <cidr> -oN hosts_sweep.txt
+
+# nmap — discovery through a firewall that drops ICMP (TCP/UDP probes only)
+sudo nmap -sn -PS21,22,80,443,3389 -PU161,137 <cidr> -oN hosts_fw.txt
+
+# fping — fast parallel ICMP sweep, print only the alive hosts
+fping -a -g <cidr> 2>/dev/null
+
+# masscan — ICMP echo sweep at high rate (mind the rate on prod nets)
+sudo masscan --ping <cidr> --rate <rate> -oL hosts_masscan.txt
+
+$ cidr: ip -o -f inet addr show | awk '{print $4}' | grep -v '^127\.'
+$ rate: printf '100\n1000\n10000\n'

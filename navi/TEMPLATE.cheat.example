@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  TEMPLATE — copy this to <topic>.cheat in this folder to make a new sheet.
+#    cp TEMPLATE.cheat.example cloud.cheat
+#  Then edit the tag line + commands below. Lines starting with "# " ARE the
+#  searchable titles, so don't use them for prose comments — keep notes up here
+#  in this top block (navi ignores everything until the first "%").
+#
+#  This file keeps the ".example" suffix on purpose: navi only loads "*.cheat",
+#  so this template never shows up in your picker until you copy it to a real
+#  "<name>.cheat". The `cheats` helper globs "*.cheat" too, so it's hidden there.
+# ─────────────────────────────────────────────────────────────────────────────
+
+% topic, extratag
+#   ^^^^^  put the FILENAME here (e.g. "cloud") so `cheats cloud` works.
+#          add more tags after it = extra ways to find these in Ctrl-G.
+
+# Short human description — THIS line is what you fuzzy-search
+some-command --flag <somevar> --host <rhost>
+
+# Another command, reusing <rhost> (same file → shares the source below)
+other-command <rhost> -o out_<rhost>.txt
+
+# A command with no auto-fill — <freetext> has no "$ var:" line, so navi prompts
+risky-command --target <freetext>
+
+# ── Variable value sources (per-file — repeat shared ones in every file) ──────
+$ somevar: printf 'option1\noption2\noption3\n'
+$ rhost:   printf '10.10.10.10\n127.0.0.1\n'
+#  Omit a "$ var:" line entirely  → navi gives a free-text prompt (good for
+#  targets/usernames you must type). A source that can return empty may
+#  auto-fill blank and skip the prompt — see navi/README.md.

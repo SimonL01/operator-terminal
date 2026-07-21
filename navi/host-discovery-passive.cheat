@@ -1,0 +1,47 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+#  PASSIVE host discovery — listen-only, emits nothing on the wire.
+#  Two tagged sub-sections: filter with `capture` (live off an iface) or
+#  `process` (read an existing pcap) in Ctrl-G, or `navi --tag-rules capture`.
+#  NOTE: $ var: sources are PER-%-BLOCK in navi, so each block repeats the
+#  sources it needs ($ iface: in capture, $ pcap: in process).
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ── CAPTURE — pull hosts live off an interface ────────────────────────────────
+% host-discovery-passive, passive, capture
+
+# Wireshark — GUI live capture as root (-E keeps DISPLAY/XAUTHORITY; -k auto-starts)
+sudo -E wireshark -i <iface> -k
+
+# tshark — live passive host harvest (ARP/DHCP/mDNS/LLMNR/NBNS broadcasters)
+sudo tshark -i <iface> -l -n -Y "arp or dhcp or mdns or llmnr or nbns" -T fields -e eth.src -e ip.src -e dhcp.option.hostname
+
+# tcpdump — passive capture to pcap for offline analysis
+sudo tcpdump -i <iface> -nn -w passive_<iface>.pcap
+
+# tcpdump — live ARP/who-has watch (hosts announce themselves)
+sudo tcpdump -i <iface> -nn -e arp or rarp
+
+# netdiscover — PASSIVE mode (listen only, sends nothing)
+sudo netdiscover -p -i <iface>
+
+# Responder — ANALYZE mode (passive: logs LLMNR/NBT-NS/mDNS askers, never answers)
+sudo responder -I <iface> -A
+
+# p0f — passive OS/host fingerprinting from observed traffic
+sudo p0f -i <iface>
+
+# bettercap — passive net.recon (reads ARP cache; no probes until you net.probe on)
+sudo bettercap -iface <iface> -eval "set net.probe.throttle 0; net.recon on; events.stream off"
+
+$ iface: ip -o link show | awk -F': ' '{print $2}' | sed 's/@.*//' | grep -v '^lo$'
+
+# ── PROCESS — extract hosts from an existing pcap ─────────────────────────────
+% host-discovery-passive, passive, process
+
+# tshark — pull every unique host IP out of a pcap
+tshark -r <pcap> -T fields -e ip.src -e ip.dst | tr '\t' '\n' | sort -u
+
+# tshark — pcap to hostnames (NBNS/DHCP/mDNS names seen on the wire)
+tshark -r <pcap> -Y "nbns or dhcp or mdns" -T fields -e nbns.name -e dhcp.option.hostname -e dns.qry.name | sort -u
+
+$ pcap: find . -maxdepth 2 -name '*.pcap*' 2>/dev/null
