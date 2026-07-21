@@ -5,13 +5,7 @@ multiplexing + an operator-aware prompt that shows **who/where you are, your
 engagement, VPN IP, and current target** at a glance. Green / grey / black
 "hacker" theme.
 
-```
-   ╔══════════════════════════════════════════════════════════════════════╗
-   ║  operator@host   🎯 acme-external  🛡 10.10.14.7  💀 10.10.11.23  🐍 ║
-   ║   ~/home/                                main !2 ?1        13:37     ║
-   ║   ❯                                                                  ║
-   ╚══════════════════════════════════════════════════════════════════════╝
-```
+![Operator-Terminal](operator-terminal.png)
 
 ## Stack
 
