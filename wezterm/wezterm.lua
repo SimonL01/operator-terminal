@@ -44,7 +44,7 @@ config.window_background_opacity = 0.92
 config.text_background_opacity = 1.0
 config.macos_window_background_blur = 20 -- ignored on Linux but harmless
 
-config.window_decorations = "RESIZE"
+config.window_decorations = "TITLE | RESIZE"
 config.window_padding = { left = 12, right = 12, top = 10, bottom = 8 }
 config.scrollback_lines = 50000
 config.enable_scroll_bar = false
