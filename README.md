@@ -27,6 +27,8 @@ engagement, VPN IP, and current target** at a glance. Green / grey / black
 ```bash
 git clone https://github.com/simonl01/operator-terminal ~/.operator-terminal
 cd ~/.operator-terminal
+chmod +x install.sh
+# copy and rename /zsh/zshrc-to-rename to /zsh/.zshrc
 ./install.sh          # installs everything + symlinks configs (backs up existing)
 # already have the tools? just relink:
 ./install.sh --links
