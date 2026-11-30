@@ -44,7 +44,12 @@ config.window_background_opacity = 0.92
 config.text_background_opacity = 1.0
 config.macos_window_background_blur = 20 -- ignored on Linux but harmless
 
-config.window_decorations = "INTEGRATED_BUTTONS | RESIZE"
+-- config.window_decorations = "INTEGRATED_BUTTONS | RESIZE"
+config.enable_wayland = false -- use GNOME's own title bar and resize borders
+config.initial_cols = 160
+config.initial_rows = 45
+config.adjust_window_size_when_changing_font_size = false
+config.window_decorations = " TITLE | RESIZE"
 config.window_padding = { left = 12, right = 12, top = 10, bottom = 8 }
 config.scrollback_lines = 50000
 config.enable_scroll_bar = false
